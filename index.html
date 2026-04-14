@@ -10,40 +10,26 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
 
 <style>
-:root {
-  --main-red: #8D153A;
-  --gold: #FFD700;
-  --bg: #fff5e6; /* පැරණි ගෙදරක පාට */
-  --table-brown: #5d2e0c;
-  --txt: #333;
-}
-
+:root { --main-red: #8D153A; --gold: #FFD700; --bg: #fff5e6; --table-brown: #5d2e0c; --txt: #333; }
 body { font-family:'Noto Sans Sinhala',sans-serif; background:var(--bg); color:var(--txt); margin:0; }
 #app { max-width:520px; margin:0 auto; background: white; min-height: 100vh; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
-
-.screen { display:none; }
-.screen.on { display:block; }
-
+.screen { display:none; } .screen.on { display:block; }
 .hdr { background: var(--main-red); color: var(--gold); padding: 20px; text-align: center; border-bottom: 4px solid var(--gold); }
-.hdr h1 { margin: 0; font-size: 22px; }
-
+.hdr h1 { margin: 0; font-size: 20px; }
 .btn { padding: 12px 20px; border: none; border-radius: 25px; cursor: pointer; font-weight: bold; font-family: inherit; transition: 0.3s; }
-.b-gold { background: var(--gold); color: var(--main-red); width: 100%; font-size: 16px; }
+.b-gold { background: var(--gold); color: var(--main-red); width: 100%; font-size: 16px; margin-top: 10px; }
 .b-ghost { background: transparent; border: 1px solid var(--main-red); color: var(--main-red); }
-
-.inp { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 10px; margin-bottom: 10px; font-family: inherit; }
-
-/* Game Graphics */
-#game-canvas { background: #fdf2e9; border-radius: 15px; display: block; margin: 10px auto; border: 2px solid var(--table-brown); }
-
+.inp { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 10px; margin-bottom: 10px; box-sizing: border-box; font-family: inherit; }
+#game-canvas, #cv-w, #cv-r { background: #fdf2e9; border-radius: 15px; display: block; margin: 10px auto; border: 2px solid var(--table-brown); }
 .q-box { padding: 15px; }
-.opt { display: block; width: 100%; text-align: left; padding: 12px; margin: 8px 0; border: 2px solid #eee; border-radius: 10px; cursor: pointer; background: #fff; transition: 0.2s; }
+.opt { display: block; width: 100%; text-align: left; padding: 12px; margin: 8px 0; border: 2px solid #eee; border-radius: 10px; cursor: pointer; background: #fff; transition: 0.2s; font-family: inherit; }
 .opt:hover { border-color: var(--main-red); }
 .opt.ok { background: #d4edda; border-color: #28a745; }
 .opt.no { background: #f8d7da; border-color: #dc3545; }
-
 .lbt { width: 100%; border-collapse: collapse; margin-top: 10px; }
 .lbt td, .lbt th { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+.pbar-wrap { height: 8px; background: #eee; border-radius: 4px; margin-bottom: 10px; overflow: hidden; }
+.pbar { height: 100%; background: var(--main-red); width: 0%; transition: 0.4s; }
 </style>
 </head>
 <body>
@@ -52,7 +38,7 @@ body { font-family:'Noto Sans Sinhala',sans-serif; background:var(--bg); color:v
   <div id="sc-w" class="screen on">
     <div class="hdr"><h1>🌸 PFUND අවුරුදු කෑම මේසය 🌸</h1><sub>නැකතට පෙර මේසය සූදානම් කරමු!</sub></div>
     <div style="padding:20px; text-align:center;">
-      <canvas id="cv-w" width="300" height="250"></canvas>
+      <canvas id="cv-w" width="300" height="200"></canvas>
       <input id="inp-n" class="inp" type="text" placeholder="ඔබේ නම මෙතන ලියන්න..." maxlength="20"/>
       <button class="btn b-gold" onclick="startGame()">ක්‍රීඩාව ආරම්භ කරන්න 🎮</button>
       <div style="margin-top:15px; display:flex; gap:10px;">
@@ -63,32 +49,32 @@ body { font-family:'Noto Sans Sinhala',sans-serif; background:var(--bg); color:v
   </div>
 
   <div id="sc-g" class="screen">
-    <div class="hdr"><h1 id="g-task">කිරිබත් සූදානම් කරමු!</h1></div>
-    <canvas id="game-canvas" width="400" height="300"></canvas>
+    <div class="hdr"><h1 id="g-task">සූදානම් වෙමු!</h1></div>
+    <canvas id="game-canvas" width="360" height="220"></canvas>
     <div class="q-box">
+      <div class="pbar-wrap"><div id="pbar" class="pbar"></div></div>
       <p id="q-txt" style="font-weight:bold;"></p>
       <div id="q-opts"></div>
-      <button id="btn-nxt" class="btn b-gold" style="display:none; margin-top:10px;" onclick="nextQ()">මීළඟ අංගය වෙත →</button>
+      <button id="btn-nxt" class="btn b-gold" style="display:none;" onclick="nextQ()">මීළඟ අංගය වෙත →</button>
     </div>
   </div>
 
   <div id="sc-r" class="screen">
     <div class="hdr"><h1>අවුරුදු සිරිය පිරි මේසයක්! 🎉</h1></div>
     <div style="padding:20px; text-align:center;">
-      <canvas id="cv-r" width="400" height="300"></canvas>
+      <canvas id="cv-r" width="360" height="220"></canvas>
       <h2 id="r-nm"></h2>
       <p id="r-msg" style="font-size:18px; color:var(--main-red); font-weight:bold;"></p>
-      <button class="btn b-gold" onclick="goTo('lb')">Leaderboard එක බලන්න</button>
-      <button class="btn b-ghost" style="margin-top:10px;" onclick="location.reload()">මුල සිට ආරම්භ කරන්න</button>
+      <button class="btn b-gold" onclick="goTo('lb')">Leaderboard බලන්න</button>
+      <button class="btn b-ghost" style="margin-top:10px; width:100%;" onclick="location.reload()">නැවත සෙල්ලම් කරන්න</button>
     </div>
   </div>
 
-  <div id="sc-lb" class="screen"><div class="hdr"><h1>🏆 දක්ෂතම ගෘහණියන්/ගෘහපතියන්</h1></div><div id="lb-wrap" style="padding:20px"></div><button class="btn b-ghost" onclick="goTo('w')">ආපසු</button></div>
-  <div id="sc-adm" class="screen"><div class="hdr"><h1>⚙ Admin Login</h1></div><div style="padding:20px"><input id="adm-p" class="inp" type="password" placeholder="Password"/><button class="btn b-gold" onclick="doLogin()">Login</button></div></div>
+  <div id="sc-lb" class="screen"><div class="hdr"><h1>🏆 දක්ෂතම අවුරුදු ක්‍රීඩකයෝ</h1></div><div id="lb-wrap" style="padding:20px"></div><div style="padding:20px"><button class="btn b-ghost" style="width:100%" onclick="goTo('w')">ආපසු</button></div></div>
+  <div id="sc-adm" class="screen"><div class="hdr"><h1>⚙ Admin Login</h1></div><div style="padding:20px"><input id="adm-p" class="inp" type="password" placeholder="Password"/><button class="btn b-gold" onclick="doLogin()">Login</button><button class="btn b-ghost" style="width:100%; margin-top:5px;" onclick="goTo('w')">ආපසු</button></div><div id="adm-dsh" style="display:none; padding:20px;"><div id="adm-data"></div><button class="btn b-ghost" style="color:red; margin-top:20px;" onclick="doClear()">🗑 දත්ත මකන්න</button></div></div>
 </div>
 
 <script>
-// --- Firebase Config (User ගේ පරණ එකම භාවිතා කර ඇත) ---
 const FB_CFG = {
   apiKey: "AIzaSyByMTnOcOyXM11rSGj7YHpJ5rRaSgvLB2o",
   authDomain: "pfund-lissana-gaha-game.firebaseapp.com",
@@ -101,6 +87,7 @@ firebase.initializeApp(FB_CFG);
 const db = firebase.database();
 const fbRef = db.ref('avurudu_table_v1/players');
 
+const TOTAL_Q = 10; // ← මෙය අඩුව තිබූ වැදගත්ම පේළියයි.
 const ITEMS = ["කිරිබත්", "කැවුම්", "කොකිස්", "අළුවා", "කෙසෙල්", "වැලි තලප", "මුං කැවුම්", "බුලත් හුරැල්ල", "පැණි වළලු", "පහන දැල්වීම"];
 const QS = [
   {q:"සිංහල අලුත් අවුරුද්දේ කිරිබත් පිසින දිශාව තීරණය කරන්නේ කුමක් මතද?", o:["කැමැත්ත මත","නැකත් පත්‍රය මත","හිරු දෙවියන් මත","සුබ දිශාව මත"], a:1},
@@ -108,8 +95,8 @@ const QS = [
   {q:"කොකිස් අච්චුව සාමාන්‍යයෙන් සාදා ඇත්තේ කුමන ලෝහයෙන්ද?", o:["යකඩ","පිත්තල","තඹ","රිදී"], a:1},
   {q:"අලුත් අවුරුද්දට වැඩිහිටියන්ට බුලත් දී වැඳීමේදී බුලත් හුරැල්ලට සාමාන්‍යයෙන් බුලත් කීයක් පාවිච්චි වේද?", o:["10","20","40","15"], a:1},
   {q:"අලුත් අවුරුද්දේ ආහාර අනුභවය සිදුකරන සුබ වේලාව හඳුන්වන්නේ?", o:["ආහාර නැකත","අනුභව නැකත","චාරිත්‍ර නැකත","පිසීමේ නැකත"], a:1},
-  {q:"නොනගතය කාලය තුළ සිදු නොකළ යුතු දෙයක් වන්නේ?", o:["නිදා ගැනීම","වැඩ ඇල්ලීම","ආගමික වතාවත්","සෙල්ලම් කිරීම"], a:1},
-  {q:"අලුත් අවුරුදු උත්සවයේ එන 'කණා මුට්ටි බිඳීම' සඳහා භාවිතා කරන දණ්ඩ හඳුන්වන්නේ?", o:["මුගුර","කණා යෂ්ටිය","පොල්ල","කෝටුව"], a:1},
+  {q:"නොනගතය කාලය තුළ සිදු නොකළ යුතු දෙයක් වන්නේ?", o:["නිදා ගැනීම","වැඩ ඇල්ලීම","ආගමික වතාවත්","සෙල්ලම් කිරීම"], a:0},
+  {q:"අලුත් අවුරුදු උත්සවයේ එන 'කණා මුට්ටි බිඳීම' සඳහා භාවිතා කරන දණ්ඩ හඳුන්වන්නේ?", o:["මුගුර","කණා යෂ්ටිය","පොල්ල","කෝටුව"], a:0},
   {q:"ගනුදෙනු කිරීමේ චාරිත්‍රයේදී පැරැන්නන් ළිඳ සමඟ ගනුදෙනු කිරීමට ළිඳට දැමුවේ?", o:["කාසියක් සහ මල්","බුලත් සහ මල්","කිරි සහ මී පැණි","කාසියක් සහ අඟුරු"], a:3},
   {q:"අවුරුදු කෑම මේසයේ 'මංගල ඵලය' ලෙස හඳුන්වන්නේ කුමක්ද?", o:["කැවුම්","කෙසෙල්","අඹ","දොඩම්"], a:1},
   {q:"අවුරුදු මේසයේ වැඩ ආරම්භ කිරීමට පෙර අවසානයට සිදුකරන චාරිත්‍රය?", o:["කෑම බෙදීම","පහන දැල්වීම","වැඳීම","කිරි ඉතිරවීම"], a:1}
@@ -135,6 +122,7 @@ function renderQ() {
   const q = QS[G.qi];
   document.getElementById('g-task').textContent = ITEMS[G.qi] + " සූදානම් කරමු!";
   document.getElementById('q-txt').textContent = q.q;
+  document.getElementById('pbar').style.width = (G.qi / TOTAL_Q * 100) + '%';
   const od = document.getElementById('q-opts'); od.innerHTML = '';
   q.o.forEach((o, i) => {
     const b = document.createElement('button');
@@ -167,7 +155,9 @@ async function nextQ() {
   G.qi++;
   if(G.qi < TOTAL_Q) renderQ();
   else {
-    await fbRef.push({name: G.name, score: G.score, date: new Date().toLocaleDateString()});
+    try {
+      await fbRef.push({name: G.name, score: G.score, date: new Date().toLocaleDateString()});
+    } catch(e) { console.log(e); }
     document.getElementById('r-nm').textContent = G.name + " ගේ කෑම මේසය!";
     document.getElementById('r-msg').textContent = G.score === 10 ? "පූර්ණ අවුරුදු මේසයකි! 🌟" : G.score + "/10 ක් සූදානම්!";
     goTo('r');
@@ -178,54 +168,45 @@ async function nextQ() {
 function drawTable(cvId) {
   const cv = document.getElementById(cvId);
   const ctx = cv.getContext('2d');
-  ctx.clearRect(0,0,400,300);
-
-  // Table
-  ctx.fillStyle = '#5d2e0c';
-  ctx.fillRect(50, 180, 300, 100); // Table body
-  ctx.fillStyle = '#8d153a';
-  ctx.fillRect(40, 170, 320, 20); // Table cloth
-
-  // Draw Items based on score
-  ctx.font = "30px Arial";
-  if(G.items.includes("කිරිබත්")) ctx.fillText("🍱", 70, 160);
-  if(G.items.includes("කැවුම්")) ctx.fillText("🍪", 120, 160);
-  if(G.items.includes("කොකිස්")) ctx.fillText("💠", 170, 160);
-  if(G.items.includes("අළුවා")) ctx.fillText("⬜", 220, 160);
-  if(G.items.includes("කෙසෙල්")) ctx.fillText("🍌", 270, 160);
-  if(G.items.includes("වැලි තලප")) ctx.fillText("🟧", 90, 130);
-  if(G.items.includes("මුං කැවුම්")) ctx.fillText("🟢", 140, 130);
-  if(G.items.includes("බුලත් හුරැල්ල")) ctx.fillText("🍃", 190, 130);
-  if(G.items.includes("පැණි වළලු")) ctx.fillText("🌀", 240, 130);
-  if(G.items.includes("පහන දැල්වීම")) {
-     ctx.fillText("🪔", 170, 90);
-     ctx.shadowBlur = 15; ctx.shadowColor = "gold";
-  }
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.fillStyle = '#5d2e0c'; ctx.fillRect(50, 140, 260, 60); 
+  ctx.fillStyle = '#8d153a'; ctx.fillRect(40, 130, 280, 15);
+  ctx.font = "24px Arial";
+  let x = 60, y = 120;
+  G.items.forEach((it, i) => {
+    let emoji = "🍛";
+    if(it==="කැවුම්") emoji="🍪"; if(it==="කොකිස්") emoji="💠"; if(it==="අළුවා") emoji="⬜";
+    if(it==="කෙසෙල්") emoji="🍌"; if(it==="බුලත් හුරැල්ල") emoji="🍃"; if(it==="පහන දැල්වීම") emoji="🪔";
+    ctx.fillText(emoji, x + (i%5)*45, y - Math.floor(i/5)*30);
+  });
 }
 
 function fetchLB() {
   fbRef.orderByChild('score').limitToLast(10).once('value', snap => {
     let html = '<table class="lbt"><tr><th>නම</th><th>ලකුණු</th></tr>';
-    const data = [];
+    let data = [];
     snap.forEach(s => data.push(s.val()));
-    data.reverse().forEach(p => {
-      html += `<tr><td>${p.name}</td><td>${p.score}/10</td></tr>`;
-    });
+    data.reverse().forEach(p => html += `<tr><td>${p.name}</td><td>${p.score}/10</td></tr>`);
     document.getElementById('lb-wrap').innerHTML = html + '</table>';
   });
 }
 
 function doLogin() {
   if(document.getElementById('adm-p').value === "avurudu") {
-    alert("Admin features loading..."); // ඔබට අවශ්‍ය දත්ත මෙතනින් පෙන්විය හැක
+    document.getElementById('adm-dsh').style.display = 'block';
+    fbRef.once('value', snap => {
+      let h = ''; snap.forEach(s => { let v=s.val(); h+=`<p>${v.name}: ${v.score}</p>`; });
+      document.getElementById('adm-data').innerHTML = h;
+    });
   }
 }
 
-// Welcome drawing
+async function doClear() { if(confirm('මකන්නද?')) await fbRef.remove(); location.reload(); }
+
 function drawW() {
   const ctx = document.getElementById('cv-w').getContext('2d');
-  ctx.font = "80px Arial"; ctx.fillText("🪔", 110, 150);
-  ctx.font = "20px Arial"; ctx.fillText("කෑම මේසය සූදානම් කරමු", 60, 200);
+  ctx.font = "60px Arial"; ctx.fillText("🌸", 120, 100);
+  ctx.font = "18px Arial"; ctx.fillText("කෑම මේසය සූදානම් කරමු", 70, 150);
 }
 drawW();
 </script>
